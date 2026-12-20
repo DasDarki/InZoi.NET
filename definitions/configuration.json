@@ -1,0 +1,71 @@
+{
+  "definitions": "game.json",
+  "output": "../src/InZoi.Api/Generated",
+  "namespace": "InZoi.Api",
+  "excludedCategories": ["ai_data", "ai_data.interaction", "cli", "curseforge", "event", "keylayer", "lua_module", "luamod", "uimod"],
+  "owners": [
+    { "type": "Household", "parameter": "household_id", "categories": ["household"] },
+    { "type": "Business", "parameter": "household_biz_id" },
+    { "type": "GameObject", "parameter": "entity_id", "categories": ["build", "building", "smartbuild"] },
+    { "type": "Entity", "parameter": "entity_id", "categories": ["camera", "fx"] },
+    { "type": "Zoi", "parameter": "character_id" },
+    { "type": "Zoi", "parameter": "entity_id" },
+    { "type": "Zoi", "parameter": "owner_id", "categories": ["relationships"] },
+    { "type": "Zoi", "parameter": "leader_entity_id", "categories": ["zoi_group"] }
+  ],
+  "gameCommands": [
+    "build.focus_camera", "entity.get_object_info", "entity.get_vehicle_info", "movement.get_site_move_interaction",
+    "relationships.get_value", "relationships.set_full", "relationships.set_value", "relationships.set_worst"
+  ],
+  "flattenedCategories": ["character", "entity", "zoi", "household_biz", "household", "build", "building", "smartbuild", "camera"],
+  "categoryNames": {
+    "entity": "Entities", "household": "Households", "household_biz": "Businesses", "relationships": "Relationships", "zoi_group": "Group",
+    "buff": "Buffs", "skill": "Skills", "stat": "Stats", "life_and_death": "Life", "pregnancy_and_birth": "Pregnancy",
+    "status_and_health": "Health", "interaction": "Interactions", "hope": "Hopes", "motion": "Motions", "social_event": "SocialEvents",
+    "l10n": "Localization", "smartbuild": "SmartBuild", "smartzoi": "SmartZoi", "photoframe": "PhotoFrame", "mod": "Mods", "disaster": "Disasters", "ui": "UserInterface"
+  },
+  "entityTypes": {
+    "entity_id": "Zoi", "partner_entity_id": "Zoi", "father_entity_id": "Zoi", "mother_entity_id": "Zoi", "baby_entity_id": "Zoi",
+    "guest_entity_id": "Zoi", "customer_entity_id": "Zoi", "leader_entity_id": "Zoi", "group_member_entity_id": "Zoi", "possessed_entity_id": "Zoi",
+    "candidate_id": "Zoi", "employee_id": "Zoi", "customer_id": "Zoi", "eater_id": "Zoi", "partner_id": "Zoi", "driver_id": "Zoi",
+    "owner_id": "Zoi", "target_id": "Zoi", "character_id": "Zoi", "table_entity_id": "GameObject",
+    "household_id": "Household", "household_entity_id": "Household", "household_biz_id": "Business"
+  },
+  "parameterTypes": {
+    "build.focus_camera": "GameObject", "entity.get_object_info": "GameObject", "entity.get_vehicle_info": "Vehicle"
+  },
+  "recordEntityTypes": {
+    "ObjectData": "GameObject", "EntityObjectInfoResult": "GameObject", "VehicleData": "Vehicle", "EntityVehicleInfoResult": "Vehicle"
+  },
+  "identifiers": {
+    "SkillIds": "Skill", "EmotionIds": "Emotion", "StatIds": "Stat", "WeatherIds": "Weather", "SeasonIds": "Season", "DisasterIds": "Disaster",
+    "TraitIds": "Trait", "CurrencyIds": "Currency", "CareerIds": "Career", "JobIds": "Job", "AmbitionIds": "AmbitionItem",
+    "RelationshipIds": "Relationship", "RelationshipStatIds": "RelationshipStat"
+  },
+  "dictionaryProperties": ["stats", "stat_names"],
+  "decimalProperties": ["value", "min", "max", "pct", "x", "y", "z", "pitch", "yaw", "roll", "distance", "angle", "alpha", "idle", "body_mass_ratio", "muscle_mass"],
+  "samples": {
+    "autonomy.diagnose_interaction": { "bag_id": "Talk_AskFollow" },
+    "build.get_site_info": {},
+    "build.scan_floors": {},
+    "build.scan_objects": { "limit": 5 },
+    "build.scan_walls": { "limit": 5 },
+    "career.get_work_status": { "entity_id": "$player" },
+    "data.list_rows": { "alias": "Emotion" },
+    "emotion.list_all": {},
+    "entity.get_character_info": {},
+    "entity.get_info": {},
+    "entity.get_object_info": { "entity_id": "$object" },
+    "entity.get_simulate_state": { "entity_id": "$player" },
+    "interaction.get_current": {},
+    "interaction.get_queue": {},
+    "interaction.list_available": { "target_entity_id": "$object" },
+    "interaction.search": { "keyword": "Talk", "max_results": 5 },
+    "pose.get_posture": {},
+    "relationships.get_value_between": { "owner_id": "$player", "target_id": "$character" },
+    "relationships.list": { "owner_id": "$character" },
+    "schedule.list": { "entity_id": "$character" },
+    "stat.get_all": {},
+    "zoi_group.get_info": {}
+  }
+}

@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <FrameworkDirectory>$(MSBuildThisFileDirectory)../UE4SS.NET/</FrameworkDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(FrameworkDirectory)managed/UE4SS.NET/UE4SS.NET.csproj" Private="false" ExcludeAssets="runtime" />
+    <None Include="mod.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
