@@ -1,0 +1,1 @@
+{ "name": "CheatMod", "assembly": "CheatMod.dll", "dependencies": ["InZoi.Api"] }
