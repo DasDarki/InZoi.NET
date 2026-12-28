@@ -20,6 +20,14 @@ public sealed class CheatMod : Mod
         Bind(Key.F3, "Freeze or release needs", ToggleNeedsAsync);
         Bind(Key.F4, "Clean home", () => _game.Cleaning.InstantCleanAsync());
         Bind(Key.F5, "Cure illnesses", async () => await (await _game.GetPlayerAsync()).Health.CureIllnessAsync());
+        AddMenuEntries();
+    }
+
+    private void AddMenuEntries()
+    {
+        _game.InteractionMenu.Add("Fill needs", selection => selection.Target.AsZoi().Needs.SetFullAsync());
+        _game.InteractionMenu.Add("Log target", selection =>
+            Log.Info($"{selection.Actor} selected {selection.Target} {selection.TargetName}")).Targets = InteractionTargets.All;
     }
 
     private void Bind(Key key, string name, Func<Task> cheat)
