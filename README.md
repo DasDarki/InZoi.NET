@@ -30,6 +30,24 @@ public sealed class MyMod : Mod
 - `SkillIds`, `EmotionIds`, `TraitIds` and similar classes contain the ids of the game data.
 - `zoi.FindActor()` returns the Unreal actor of a Zoi. Call it on the game thread.
 
+## Interaction menu
+
+Mods add their own entries to the menu that opens when a Zoi, an object or a vehicle is clicked:
+
+```csharp
+var entry = game.InteractionMenu.Add("Give a present", async selection =>
+{
+    await selection.Actor.Emotion.SetAsync(EmotionIds.Excited);
+    await selection.Target.AsZoi().Emotion.SetAsync(EmotionIds.Excited);
+});
+entry.Targets = InteractionTargets.Characters;
+entry.IsVisible = context => !context.IsSelf;
+```
+
+- `Targets` is `Characters` by default, `IsAtTop` moves the entry to the start of the list.
+- `IsVisible` runs whenever the menu opens. It knows the kind of the target, and for objects their id, category and tags. The entity itself is only known after the selection.
+- Entries disappear when the mod is unloaded. Dispose an entry to remove it earlier.
+
 ## Rules
 
 - Every method that talks to the game is asynchronous. Many answers arrive in a later tick, so blocking with `.Result` or `.Wait()` on the game thread freezes the game.
@@ -44,7 +62,7 @@ public sealed class MyMod : Mod
 - Commands go to the command dispatcher that the game uses for its own tools. The game moves simulation commands to the simulation thread and calls back when they are done, usually one tick later.
 - Events come from the event bus of the game. They arrive on the simulation thread and are passed to mods on the game thread.
 
-No server, script or file is involved. The functions are found by byte patterns in `NativeCommandDispatcher` and `NativeEventBus`. If a game update changes them, the log names the missing part and the pattern has to be updated.
+No server, script or file is involved. The functions are found by byte patterns in `NativeCommandDispatcher` and `NativeEventBus`. Menu entries use the interface through which the game asks its UI mods for entries, see `NativeInteractionMenu`. If a game update changes them, the log names the missing part and the pattern has to be updated.
 
 ## Projects
 
