@@ -29,14 +29,14 @@ public sealed class InteractionMenuEntry : IDisposable
 
     internal bool IsAvailable(InteractionMenuContext context)
     {
-        if ((Targets & context.Target) == 0)
+        if ((Targets & context.Kind) == 0)
         {
             return false;
         }
 
         try
         {
-            return IsVisible?.Invoke(context) ?? true;
+            return IsVisible?.Invoke(context.For(_menu.Game)) ?? true;
         }
         catch (Exception exception)
         {

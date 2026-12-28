@@ -7,11 +7,13 @@ public sealed class InZoiApiMod : Mod
     private const float InstallInterval = 1;
 
     private NativeInteractionMenu? _interactionMenu;
+    private InteractionActorTracker? _actors;
     private bool _isInteractionMenuSupported = true;
     private float _secondsUntilInstall;
 
     protected override void OnLoad()
     {
+        _actors = new InteractionActorTracker(InZoiGame.For(this), Log, Character.Find);
         try
         {
             var bus = Own(new NativeEventBus());
@@ -32,6 +34,7 @@ public sealed class InZoiApiMod : Mod
     {
         EventBridge.DispatchPending();
         InteractionMenuBridge.DispatchPending();
+        TrackActor(deltaSeconds);
         _secondsUntilInstall -= deltaSeconds;
         if (_isInteractionMenuSupported && _secondsUntilInstall <= 0)
         {
@@ -42,6 +45,18 @@ public sealed class InZoiApiMod : Mod
 
     protected override void OnUnload() => _interactionMenu?.Dispose();
 
+    private void TrackActor(float deltaSeconds)
+    {
+        if (_interactionMenu is not null && InteractionMenuBridge.HasConditions)
+        {
+            _actors!.Tick(deltaSeconds);
+        }
+        else
+        {
+            _actors!.Clear();
+        }
+    }
+
     private void InstallInteractionMenu()
     {
         if (_interactionMenu is { IsValid: true })
@@ -51,7 +66,7 @@ public sealed class InZoiApiMod : Mod
 
         try
         {
-            _interactionMenu = NativeInteractionMenu.TryInstall(Log);
+            _interactionMenu = NativeInteractionMenu.TryInstall(Log, _actors!);
             if (_interactionMenu is not null)
             {
                 Log.Info("The interaction menu accepts entries");

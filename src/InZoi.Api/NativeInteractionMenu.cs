@@ -21,15 +21,18 @@ internal sealed unsafe class NativeInteractionMenu : IDisposable
     private const int HasItemsIndex = 4;
 
     private readonly Log _log;
+    private readonly InteractionActorTracker _actors;
+    private readonly InteractionTargetResolver _targets = new();
     private readonly UObject _bridge;
     private readonly NativeMethodTable _methods;
     private readonly GetItemsMethod _getOriginalItems;
     private readonly SelectItemMethod _selectOriginalItem;
     private readonly HasItemsMethod _hasOriginalItems;
 
-    private NativeInteractionMenu(Log log, UObject bridge, nint interfaceAddress)
+    private NativeInteractionMenu(Log log, InteractionActorTracker actors, UObject bridge, nint interfaceAddress)
     {
         _log = log;
+        _actors = actors;
         _bridge = bridge;
         _methods = new NativeMethodTable(interfaceAddress, MethodCount);
         _getOriginalItems = Marshal.GetDelegateForFunctionPointer<GetItemsMethod>(_methods[GetItemsIndex]);
@@ -48,7 +51,7 @@ internal sealed unsafe class NativeInteractionMenu : IDisposable
 
     public bool IsValid => _bridge.IsValid;
 
-    public static NativeInteractionMenu? TryInstall(Log log)
+    public static NativeInteractionMenu? TryInstall(Log log, InteractionActorTracker actors)
     {
         if (UObject.Find(HubClassPath) is null
             || UObject.FindFirst(HubClassName) is not { } hub
@@ -64,7 +67,7 @@ internal sealed unsafe class NativeInteractionMenu : IDisposable
             throw new NotSupportedException("The interaction menu has an unknown layout. The game version may not be supported.");
         }
 
-        return new NativeInteractionMenu(log, bridge, interfaceAddress);
+        return new NativeInteractionMenu(log, actors, bridge, interfaceAddress);
     }
 
     public void Dispose()
@@ -80,7 +83,13 @@ internal sealed unsafe class NativeInteractionMenu : IDisposable
         var hasItems = _getOriginalItems(instance, target, context, items);
         try
         {
-            foreach (var (triggerId, entry) in InteractionMenuBridge.GetEntries(UnrealName.GetText(target), context->ToString()))
+            var targetName = UnrealName.GetText(target);
+            if (!InteractionMenuBridge.HasEntries(targetName))
+            {
+                return hasItems;
+            }
+
+            foreach (var (triggerId, entry) in InteractionMenuBridge.GetEntries(CreateContext(targetName, context->ToString())))
             {
                 var item = NativeArray.Append(items, ItemPath);
                 hasItems = 1;
@@ -97,6 +106,21 @@ internal sealed unsafe class NativeInteractionMenu : IDisposable
         }
 
         return hasItems;
+    }
+
+    private InteractionMenuContext CreateContext(string target, string json)
+    {
+        var context = InteractionMenuContext.Parse(target, json);
+        try
+        {
+            context = _targets.Resolve(context, json);
+        }
+        catch (Exception exception)
+        {
+            _log.Error("Reading the target of the interaction menu failed", exception);
+        }
+
+        return _actors.Current is { } actor ? context.WithActor(actor) : context;
     }
 
     private byte SelectItem(nint instance, long modId, long triggerId, long subItemId, NativeString* context)

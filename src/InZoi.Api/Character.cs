@@ -10,5 +10,7 @@ public sealed class Character(ObjectHandle handle) : UObject(handle), IUnrealObj
 
     public long EntityId => Get<UnrealStruct>("EntityID").Get<long>("Value");
 
+    public GrowthStep GrowthStep => (GrowthStep)(Get<UObject?>("AgingComponent")?.Get<int>("GrowthStep") ?? 0);
+
     internal static Character? Find(long entityId) => FindAll<Character>().FirstOrDefault(character => character.EntityId == entityId);
 }

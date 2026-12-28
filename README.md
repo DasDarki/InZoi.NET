@@ -41,11 +41,13 @@ var entry = game.InteractionMenu.Add("Give a present", async selection =>
     await selection.Target.AsZoi().Emotion.SetAsync(EmotionIds.Excited);
 });
 entry.Targets = InteractionTargets.Characters;
-entry.IsVisible = context => !context.IsSelf;
+entry.IsVisible = context => context.AreAdults && context.Relationship is { IsFamily: false, Friendship: > 20 };
 ```
 
 - `Targets` is `Characters` by default, `IsAtTop` moves the entry to the start of the list.
-- `IsVisible` runs whenever the menu opens. It knows the kind of the target, and for objects their id, category and tags. The entity itself is only known after the selection.
+- `IsVisible` runs whenever the menu opens. It knows the target, the active Zoi, the age of both and their relationship. For objects it also knows their id, category and tags.
+- `Relationship` is refreshed once per second. It is `null` until the first answer of the game, and for everything that is not another Zoi. An unknown age never counts as adult.
+- Check conditions that must hold again after the selection, because the game continues while the menu is open.
 - Entries disappear when the mod is unloaded. Dispose an entry to remove it earlier.
 
 ## Rules

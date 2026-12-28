@@ -12,6 +12,8 @@ internal static class InteractionMenuBridge
     private static readonly ConcurrentQueue<(int Id, string Context)> Pending = new();
     private static int _lastId;
 
+    public static bool HasConditions => Entries.Values.Any(entry => entry.IsVisible is not null);
+
     public static void Add(InteractionMenuEntry entry) => Entries[Interlocked.Increment(ref _lastId)] = entry;
 
     public static void Remove(InteractionMenuEntry entry)
@@ -27,26 +29,17 @@ internal static class InteractionMenuBridge
 
     public static bool HasEntries(string target)
     {
-        var kind = InteractionMenuContext.ParseTarget(target);
+        var kind = InteractionMenuContext.ParseKind(target);
         return Entries.Values.Any(entry => (entry.Targets & kind) != 0);
     }
 
-    public static IReadOnlyList<(string TriggerId, InteractionMenuEntry Entry)> GetEntries(string target, string context)
-    {
-        if (!HasEntries(target))
-        {
-            return [];
-        }
-
-        var parsed = InteractionMenuContext.Parse(target, context);
-        return
-        [
-            .. Entries
-                .OrderBy(entry => entry.Key)
-                .Where(entry => entry.Value.IsAvailable(parsed))
-                .Select(entry => (TriggerPrefix + entry.Key.ToString(CultureInfo.InvariantCulture), entry.Value))
-        ];
-    }
+    public static IReadOnlyList<(string TriggerId, InteractionMenuEntry Entry)> GetEntries(InteractionMenuContext context) =>
+    [
+        .. Entries
+            .OrderBy(entry => entry.Key)
+            .Where(entry => entry.Value.IsAvailable(context))
+            .Select(entry => (TriggerPrefix + entry.Key.ToString(CultureInfo.InvariantCulture), entry.Value))
+    ];
 
     public static bool Select(string triggerId, string context)
     {
