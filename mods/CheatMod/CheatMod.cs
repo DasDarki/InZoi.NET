@@ -11,6 +11,7 @@ public sealed class CheatMod : Mod
 
     private InZoiGame _game = null!;
     private bool _areNeedsFrozen;
+    private bool _isConditionalEntryVisible;
 
     protected override void OnLoad()
     {
@@ -28,6 +29,18 @@ public sealed class CheatMod : Mod
         _game.InteractionMenu.Add("Fill needs", selection => selection.Target.AsZoi().Needs.SetFullAsync());
         _game.InteractionMenu.Add("Log target", selection =>
             Log.Info($"{selection.Actor} selected {selection.Target} {selection.TargetName}")).Targets = InteractionTargets.All;
+        var conditional = _game.InteractionMenu.Add("Conditional entry", _ => Log.Info("Conditional entry selected"));
+        conditional.Targets = InteractionTargets.All;
+        conditional.IsVisible = menu =>
+        {
+            Log.Info($"Visible={_isConditionalEntryVisible}, {menu.Kind} self={menu.IsSelf} {menu.Actor} ({menu.ActorGrowthStep}), {menu.Target} ({menu.TargetGrowthStep}), {menu.Relationship}");
+            return _isConditionalEntryVisible;
+        };
+        _game.InteractionMenu.Add("Toggle conditional entry", _ =>
+        {
+            _isConditionalEntryVisible = !_isConditionalEntryVisible;
+            Log.Info($"Conditional entry visible: {_isConditionalEntryVisible}");
+        }).Targets = InteractionTargets.All;
     }
 
     private void Bind(Key key, string name, Func<Task> cheat)
