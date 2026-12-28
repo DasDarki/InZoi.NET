@@ -1,8 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsPackable>true</IsPackable>
+    <PackageId>InZoi.NET</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>DasDarki</Authors>
+    <Description>An unofficial C# API for inZOI mods, built on UE4SS.NET.</Description>
+    <PackageTags>inzoi;ue4ss;modding</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/DasDarki/InZoi.NET</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="InZoi.Api.Tests" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
 </Project>

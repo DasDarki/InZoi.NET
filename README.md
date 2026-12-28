@@ -1,6 +1,6 @@
 # InZoi.NET
 
-A C# API for inZOI mods, built on [UE4SS.NET](../UE4SS.NET).
+A C# API for inZOI mods, built on [UE4SS.NET](https://github.com/DasDarki/UE4SS.NET).
 
 ```csharp
 public sealed class MyMod : Mod
@@ -93,3 +93,15 @@ tools/package.sh
 ```
 
 The second command also calls every reading method without required parameters in the running game and compares the results with the generated types.
+
+## Package
+
+```xml
+<PackageReference Include="InZoi.NET" Version="VERSION" ExcludeAssets="runtime" />
+```
+
+`ExcludeAssets` keeps the assembly out of the mod folder, because the game already has it loaded. A tag such as `v1.2.3` publishes that version to NuGet.
+
+## License
+
+[MIT](LICENSE)

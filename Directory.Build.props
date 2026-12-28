@@ -5,10 +5,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnableDynamicLoading>true</EnableDynamicLoading>
-    <FrameworkDirectory>$(MSBuildThisFileDirectory)../UE4SS.NET/</FrameworkDirectory>
+    <IsPackable>false</IsPackable>
+    <FrameworkVersion>0.4.0</FrameworkVersion>
+    <FrameworkDirectory>$(MSBuildThisFileDirectory)../../UE4SS.NET/</FrameworkDirectory>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="$(FrameworkDirectory)managed/UE4SS.NET/UE4SS.NET.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="$(FrameworkDirectory)managed/UE4SS.NET/UE4SS.NET.csproj" Private="false" ExcludeAssets="runtime" Condition="Exists('$(FrameworkDirectory)')" />
+    <PackageReference Include="UE4SS.NET" Version="$(FrameworkVersion)" ExcludeAssets="runtime" Condition="!Exists('$(FrameworkDirectory)')" />
     <None Include="mod.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

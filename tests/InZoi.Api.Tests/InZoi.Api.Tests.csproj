@@ -7,10 +7,12 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <NoWarn>$(NoWarn);xUnit1051</NoWarn>
     <IsPackable>false</IsPackable>
+    <FrameworkDirectory>../../../../UE4SS.NET/</FrameworkDirectory>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" Version="3.*" />
     <ProjectReference Include="../../src/InZoi.Api/InZoi.Api.csproj" />
-    <ProjectReference Include="../../../UE4SS.NET/managed/UE4SS.NET/UE4SS.NET.csproj" />
+    <ProjectReference Include="$(FrameworkDirectory)managed/UE4SS.NET/UE4SS.NET.csproj" Condition="Exists('$(FrameworkDirectory)')" />
+    <PackageReference Include="UE4SS.NET" Version="0.4.0" Condition="!Exists('$(FrameworkDirectory)')" />
   </ItemGroup>
 </Project>
