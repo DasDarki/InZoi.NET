@@ -31,8 +31,11 @@ public sealed class CommandArguments
         null => null
     });
 
-    public CommandArguments Add(string name, Entity? value) => Add(name, value?.Id);
+    public CommandArguments Add(string name, Entity? value) => Add(name, value is null ? null : GetId(value));
 
     public CommandArguments Add(string name, IEnumerable<Entity>? value) =>
-        Add(name, value is null ? null : string.Join(',', value.Select(entity => entity.Id)));
+        Add(name, value is null ? null : string.Join(',', value.Select(GetId)));
+
+    private static long GetId(Entity entity) =>
+        entity.Id > 0 ? entity.Id : throw new ArgumentException($"{entity} does not exist in the simulation. The game would use the own Zoi instead.", nameof(entity));
 }

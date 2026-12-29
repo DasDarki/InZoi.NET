@@ -49,5 +49,16 @@ public sealed class CommandTests
         Assert.Equal("needs.set_full: No such Zoi", exception.Message);
     }
 
+    [Fact]
+    public async Task RefusesEntitiesOutsideOfTheSimulation()
+    {
+        var dispatcher = new FakeDispatcher("");
+        using var game = CreateGame(dispatcher);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => game.GetZoi(-1).Needs.SetFullAsync());
+
+        Assert.NotEqual("needs.set_full", dispatcher.Command);
+    }
+
     private static InZoiGame CreateGame(FakeDispatcher dispatcher) => new(new Log("Test"), dispatcher);
 }
