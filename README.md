@@ -45,6 +45,56 @@ character.Destroy();
 - Check appearances from untrusted sources before you apply them.
 - Call these methods on the game thread, and destroy spawned characters when the mod is unloaded.
 
+## Objects
+
+`GameObject.Create` places an object of the catalog anywhere in the world, without the build mode. Zois can use it like every other object:
+
+```csharp
+var sofa = GameObject.Create(game, "Sofa01", new Vector(x, y, z), yaw);
+sofa?.Destroy();
+```
+
+- The result is `null` when the game does not know the id.
+- Pass the entity of a site from `game.World.GetLoadedSitesAsync` to add the object to that site. Only then players can edit it in the build mode.
+- `FindActor` returns the visible Unreal actor. It appears a few frames later, and it carries the scale.
+- `FindLocation` returns the place of an object, even while it has no visible actor, and `null` when the object does not exist.
+- The game may save created objects, also in automatic saves. Remember their ids and places if they must not stay in a save.
+- Call `zoi.Movement.ResetZoiAsync(false)` for a Zoi that uses the object when you destroy it. Otherwise the Zoi keeps sitting in the air.
+- An `EntryPointNotFoundException` means that the game version is not supported yet.
+- Call these methods on the game thread, and destroy created objects when the mod is unloaded.
+
+## Buildings
+
+`SiteLayout` reads and replaces the walls, floors, roofs and their materials on a site as text:
+
+```csharp
+var layout = SiteLayout.Export("RedCity_Residence_Free03");
+SiteLayout.Apply("RedCity_Residence_Free03", layout);
+```
+
+- Doors, windows, stairs, fences and roof parts are objects, so the text does not contain them. Create them with `GameObject.Create` and the entity of the site.
+- `SiteLayout.Attach` connects an object that was created later with the building. Doors and windows cut their opening into the wall.
+- `ObjectDesign.Export` and `ObjectDesign.Apply` do the same for the colors, materials and sizes of a single object.
+- Check texts from untrusted sources before you apply them. The game does not validate them.
+- Call these methods on the game thread, and never while the player is in the build mode.
+
+## Money
+
+`game.FindMoney()` returns the balance of the current household, and `game.Currency.AddMoneyAsync` changes it. Other currencies are listed in `CurrencyIds`.
+
+## Saving, loading and rescues
+
+`game.BlockSaving()` stops every way of saving, also automatic saves, until the result is disposed:
+
+```csharp
+using var blockade = game.BlockSaving();
+```
+
+- The game behaves as if saving is not possible at the moment.
+- `game.BlockLoading()` does the same for loading a save. Leaving to the start screen still works.
+- `game.FilterRescues` decides about every Zoi that the game wants to move to a safe place, for example after the build mode or when it is stuck. Only one mod can do that at a time. The game asks on its simulation thread, so only compare ids there and use `GameThread.Post` for everything else.
+- Call these methods on the game thread, and dispose the result when the mod is unloaded.
+
 ## Interaction menu
 
 Mods add their own entries to the menu that opens when a Zoi, an object or a vehicle is clicked:

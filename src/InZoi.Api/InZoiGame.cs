@@ -35,6 +35,16 @@ public sealed partial class InZoiGame : IDisposable
 
     public Business GetBusiness(long id) => new(this, id);
 
+    public Household? FindHousehold() => NativeCurrency.FindHousehold() is var id and > 0 ? GetHousehold(id) : null;
+
+    public long? FindMoney(string currencyId = CurrencyIds.Mew) => NativeCurrency.FindBalance(currencyId);
+
+    public IDisposable BlockSaving() => Blockade.Saving.Hold();
+
+    public IDisposable BlockLoading() => Blockade.Loading.Hold();
+
+    public IDisposable FilterRescues(Func<Zoi, bool> isAllowed) => new RescueFilter(id => isAllowed(new Zoi(this, id)));
+
     public async Task<Zoi> GetPlayerAsync(CancellationToken cancellationToken = default) =>
         (await Entities.GetPossessedAsync(cancellationToken).ConfigureAwait(false)).EntityId
         ?? throw new InvalidOperationException("The player controls no Zoi.");
