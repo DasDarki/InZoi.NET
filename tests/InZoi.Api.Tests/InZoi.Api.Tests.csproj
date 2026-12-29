@@ -13,6 +13,6 @@
     <PackageReference Include="xunit.v3" Version="3.*" />
     <ProjectReference Include="../../src/InZoi.Api/InZoi.Api.csproj" />
     <ProjectReference Include="$(FrameworkDirectory)managed/UE4SS.NET/UE4SS.NET.csproj" Condition="Exists('$(FrameworkDirectory)')" />
-    <PackageReference Include="UE4SS.NET" Version="0.4.0" Condition="!Exists('$(FrameworkDirectory)')" />
+    <PackageReference Include="UE4SS.NET" Version="0.4.1" Condition="!Exists('$(FrameworkDirectory)')" />
   </ItemGroup>
 </Project>
