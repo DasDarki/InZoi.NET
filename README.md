@@ -30,6 +30,21 @@ public sealed class MyMod : Mod
 - `SkillIds`, `EmotionIds`, `TraitIds` and similar classes contain the ids of the game data.
 - `zoi.FindActor()` returns the Unreal actor of a Zoi. Call it on the game thread.
 
+## Characters
+
+`Character.Spawn` creates a character that does not belong to the simulation. It has no needs, no household and no autonomy, and it is invisible until it gets an appearance:
+
+```csharp
+var character = Character.Spawn(player.FindActor()!, new Vector(x, y, z), yaw);
+character.ApplyAppearance(player.FindActor()!.ExportAppearance());
+character.Destroy();
+```
+
+- `ExportAppearance` returns head, body, hair and clothes as text. `ApplyAppearance` also works on characters of the simulation.
+- `Character.CreateRandomAppearance` returns an appearance of any age.
+- Check appearances from untrusted sources before you apply them.
+- Call these methods on the game thread, and destroy spawned characters when the mod is unloaded.
+
 ## Interaction menu
 
 Mods add their own entries to the menu that opens when a Zoi, an object or a vehicle is clicked:
