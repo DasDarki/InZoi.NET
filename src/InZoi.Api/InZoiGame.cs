@@ -43,6 +43,8 @@ public sealed partial class InZoiGame : IDisposable
 
     public IDisposable BlockLoading() => Blockade.Loading.Hold();
 
+    public IDisposable HideCommandMessages() => new CommandMessages();
+
     public IDisposable FilterRescues(Func<Zoi, bool> isAllowed) => new RescueFilter(id => isAllowed(new Zoi(this, id)));
 
     public IDisposable AllowVehicles(Func<Zoi, Vehicle, bool> isAllowed) =>

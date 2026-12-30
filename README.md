@@ -92,6 +92,7 @@ using var blockade = game.BlockSaving();
 
 - The game behaves as if saving is not possible at the moment.
 - `game.BlockLoading()` does the same for loading a save. Leaving to the start screen still works.
+- `game.HideCommandMessages()` hides the message that the game shows for every command.
 - `game.FilterRescues` decides about every Zoi that the game wants to move to a safe place, for example after the build mode or when it is stuck. Only one mod can do that at a time. The game asks on its simulation thread, so only compare ids there and use `GameThread.Post` for everything else.
 - Call these methods on the game thread, and dispose the result when the mod is unloaded.
 
