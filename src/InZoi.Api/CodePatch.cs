@@ -5,7 +5,7 @@ using UE4SS.Interop;
 
 namespace InZoi.Api;
 
-internal sealed unsafe partial class CodePatch(string pattern)
+internal sealed unsafe partial class CodePatch(string pattern, int offset = 0)
 {
     private const uint WritableCode = 0x40;
     private const uint CommittedMemory = 0x3000;
@@ -68,7 +68,7 @@ internal sealed unsafe partial class CodePatch(string pattern)
     {
         if (Function == 0)
         {
-            Function = NativeCode.FindFunction(pattern);
+            Function = NativeCode.FindFunction(pattern) + offset;
         }
     }
 

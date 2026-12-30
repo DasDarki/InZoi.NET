@@ -122,25 +122,6 @@ internal sealed unsafe class RescueFilter : IDisposable
         }
     }
 
-    private sealed class PatchedFunction(string pattern, int movableSize, nint replacement)
-    {
-        private readonly CodePatch _patch = new(pattern);
-
-        public nint Original { get; private set; }
-
-        public void Prepare()
-        {
-            if (Original == 0)
-            {
-                Original = _patch.CreateEntry(movableSize);
-            }
-        }
-
-        public void Apply() => _patch.Apply(CodePatch.CreateJump(replacement));
-
-        public void Restore() => _patch.Restore();
-    }
-
     private readonly struct EntityList(long* items, int count)
     {
         public readonly long* Items = items;

@@ -45,6 +45,9 @@ public sealed partial class InZoiGame : IDisposable
 
     public IDisposable FilterRescues(Func<Zoi, bool> isAllowed) => new RescueFilter(id => isAllowed(new Zoi(this, id)));
 
+    public IDisposable AllowVehicles(Func<Zoi, Vehicle, bool> isAllowed) =>
+        new VehicleAccess((zoi, vehicle) => isAllowed(new Zoi(this, zoi), new Vehicle(this, vehicle)));
+
     public async Task<Zoi> GetPlayerAsync(CancellationToken cancellationToken = default) =>
         (await Entities.GetPossessedAsync(cancellationToken).ConfigureAwait(false)).EntityId
         ?? throw new InvalidOperationException("The player controls no Zoi.");
