@@ -45,6 +45,26 @@ character.Destroy();
 - Check appearances from untrusted sources before you apply them.
 - Call these methods on the game thread, and destroy spawned characters when the mod is unloaded.
 
+## Character creator
+
+`game.Creator` opens the character creator of the game and controls how it ends:
+
+```csharp
+using var interception = game.Creator.Intercept(result =>
+{
+    result.SkipOriginal();
+    _ = HandleAsync(game, result);
+});
+await game.Creator.OpenAsync();
+```
+
+- `Intercept` hooks the native completion function of the editor. `CreatorCompletion.IsConfirmed` is `true` after confirm and `false` after cancel or discard. Call `SkipOriginal` to prevent the game from loading, saving and applying; otherwise the game runs normal completion. Only one mod can intercept at a time.
+- `OpenAsync` calls `ExecuteCharacterCustomize` and waits until the editor is open and loaded.
+- `Read` returns `CreatorData` with name, age, trait, ambition and the appearance of the edited character. The texts are the displayed values from the game and depend on the game language. The appearance comes from the active studio character.
+- `CloseAsync` closes the editor through the UI of the game and answers the save prompt with discard. It waits until the editor is closed. An interception that is still active calls the original completion while the editor closes.
+- Dispose the interception when the mod unloads or before the normal close. The native pattern and the popup names can change with a game update; `EntryPointNotFoundException` means the version is not supported yet.
+- Call these methods on the game thread. After an `await` the mod continues on the game thread.
+
 ## Objects
 
 `GameObject.Create` places an object of the catalog anywhere in the world, without the build mode. Zois can use it like every other object:

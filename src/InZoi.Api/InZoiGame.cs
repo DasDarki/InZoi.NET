@@ -15,9 +15,12 @@ public sealed partial class InZoiGame : IDisposable
         Commands = new CommandClient(this, dispatcher);
         Events = new GameEvents(this, log);
         InteractionMenu = new InteractionMenu(this, log, groupName);
+        Creator = new Creator(this, log);
     }
 
     public CommandClient Commands { get; }
+
+    public Creator Creator { get; }
 
     public GameEvents Events { get; }
 
@@ -56,6 +59,7 @@ public sealed partial class InZoiGame : IDisposable
 
     public void Dispose()
     {
+        Creator.Dispose();
         InteractionMenu.Dispose();
         Events.Dispose();
     }
