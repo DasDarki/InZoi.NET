@@ -201,7 +201,7 @@ public sealed class Creator : IDisposable
     private static string FindAppearance()
     {
         var candidates = UObject.FindAll<Character>()
-            .Where(character => character.IsValid && character.FullName.Contains("Character_StudioLevel", StringComparison.Ordinal))
+            .Where(character => character.IsValid && character.FullName.Contains("BP_B1AppearanceCharacter_C", StringComparison.Ordinal))
             .Select(character =>
             {
                 try
