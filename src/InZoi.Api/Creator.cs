@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using UE4SS;
+using UE4SS.Interop;
 using UE4SS.Objects;
 
 namespace InZoi.Api;
@@ -11,6 +12,8 @@ public sealed class Creator : IDisposable
         "40 55 56 41 55 48 8D 6C 24 B9 48 81 EC 00 01 00 00 80 B9 BB 09 00 00 00 44 0F B6 EA 48 8B F1 0F 85 ?? ?? ?? ??";
 
     private const int CompletionMovableSize = 17;
+    private const int TraitOffset = 0x2778;
+    private const int AmbitionOffset = 0x2790;
 
     private static readonly PatchedFunction Completion = CreateCompletion();
 
@@ -92,11 +95,11 @@ public sealed class Creator : IDisposable
         }
 
         var name = ReadText(widget, "BW_WBP_NameEdit", "BW_Text_FullName");
-        var age = ReadText(widget, "BW_WBP_CharacterCustomize_AgeSelect", "BW_Text_Age");
-        var trait = ReadText(widget, "BW_WBP_Trait", "BW_Text_TraitName");
-        var ambition = ReadText(widget, "BW_WBP_Ambition", "BW_Text_AmbitionName");
         var appearance = FindAppearance();
-        return new CreatorData(name, age, trait, ambition, appearance);
+        var ageId = ReadAgeId(appearance);
+        var traitId = ReadName(handler.Address, TraitOffset);
+        var ambitionId = ReadName(handler.Address, AmbitionOffset);
+        return new CreatorData(name, ageId, traitId, ambitionId, appearance);
     }
 
     public async Task CloseAsync(CancellationToken cancellationToken = default)
@@ -184,6 +187,31 @@ public sealed class Creator : IDisposable
             Completion.Restore();
             _isApplied = false;
         }
+    }
+
+    private static unsafe string ReadName(nint address, int offset)
+    {
+        var value = *(long*)(address + offset);
+        return UnrealName.GetText(value);
+    }
+
+    private static string ReadAgeId(string appearance)
+    {
+        const string prefix = "GrowthStep=";
+        var index = appearance.LastIndexOf(prefix, StringComparison.Ordinal);
+        if (index < 0)
+        {
+            return string.Empty;
+        }
+
+        var start = index + prefix.Length;
+        var end = start;
+        while (end < appearance.Length && (char.IsLetterOrDigit(appearance[end]) || appearance[end] == '_'))
+        {
+            end++;
+        }
+
+        return appearance[start..end];
     }
 
     private static string ReadText(UObject widget, string containerName, string textName)
@@ -282,7 +310,7 @@ public sealed class Creator : IDisposable
     }
 }
 
-public sealed record CreatorData(string Name, string Age, string Trait, string Ambition, string Appearance);
+public sealed record CreatorData(string Name, string AgeId, string TraitId, string AmbitionId, string Appearance);
 
 public sealed class CreatorCompletion(bool isConfirmed)
 {
