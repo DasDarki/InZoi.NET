@@ -50,6 +50,10 @@ public sealed partial class InZoiGame : IDisposable
 
     public IDisposable FilterRescues(Func<Zoi, bool> isAllowed) => new RescueFilter(id => isAllowed(new Zoi(this, id)));
 
+    public IDisposable FilterCameraModes(Func<CameraModeType, CameraModeType, CameraModeType> choose) => new CameraFilter(choose);
+
+    public IDisposable UnlockFirstPerson() => new FirstPersonUnlock();
+
     public IDisposable AllowVehicles(Func<Zoi, Vehicle, bool> isAllowed) =>
         new VehicleAccess((zoi, vehicle) => isAllowed(new Zoi(this, zoi), new Vehicle(this, vehicle)));
 
