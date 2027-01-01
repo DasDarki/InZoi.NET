@@ -35,6 +35,9 @@ internal static unsafe class NativeSite
     private const int CallbackSize = 8;
     private const int CallbackStorage = 2;
 
+    private const string GroundProperty = "GroundSetting";
+    private const string DynamicGroundProperty = "UseDynamicGround";
+
     private static readonly Lazy<Functions> Native = new(FindFunctions);
 
     public static bool Save(UObject site, UnrealStruct layout)
@@ -59,7 +62,7 @@ internal static unsafe class NativeSite
         }
 
         ((delegate* unmanaged<nint, void>)functions.Clear)(site.Address);
-        ((delegate* unmanaged<nint, nint, byte, void>)functions.Load)(data, NativeCode.GetAddress(layout), 1);
+        LoadWithoutGround(functions, site, data, layout);
         ((delegate* unmanaged<nint, void>)functions.Prepare)(site.Address);
         Rebuild(functions, data);
         foreach (var item in objects)
@@ -75,6 +78,21 @@ internal static unsafe class NativeSite
 
     public static void Attach(UObject site, UObject item) =>
         ((delegate* unmanaged<nint, nint, byte, void>)Native.Value.Attach)(site.Address, item.Address, 1);
+
+    private static void LoadWithoutGround(Functions functions, UObject site, nint data, UnrealStruct layout)
+    {
+        var ground = site.Get<UnrealStruct>(GroundProperty);
+        var hasGround = ground.Get<bool>(DynamicGroundProperty);
+        ground.Set(DynamicGroundProperty, false);
+        try
+        {
+            ((delegate* unmanaged<nint, nint, byte, void>)functions.Load)(data, NativeCode.GetAddress(layout), 1);
+        }
+        finally
+        {
+            ground.Set(DynamicGroundProperty, hasGround);
+        }
+    }
 
     private static void Rebuild(Functions functions, nint data)
     {
